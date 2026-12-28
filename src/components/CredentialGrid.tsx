@@ -27,6 +27,10 @@ const TYPE_STYLES: Record<CredentialType, { label: string; className: string }> 
     label: 'Partner Training',
     className: 'border-[#D97706]/25 bg-[#FEF3C7]/70 text-[#92400E]',
   },
+  'Credly Badge': {
+    label: 'Credly Verified',
+    className: 'border-[#0284C7]/25 bg-[#E0F2FE]/80 text-[#0369A1]',
+  },
 };
 
 export function CredentialGrid({
@@ -44,7 +48,7 @@ export function CredentialGrid({
           No matching credentials
         </h3>
         <p className="mt-1 max-w-sm text-[13px] text-[#6B7280]">
-          Try clearing your search query or switching back to all curriculum pillars.
+          Try clearing your search query or switching back to all categories.
         </p>
         <button
           type="button"
@@ -85,7 +89,7 @@ export function CredentialGrid({
             }}
             className="group flex h-full cursor-pointer flex-col rounded-xl border border-[#E5E7EB] bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D1D5DB] hover:shadow-card-hover focus:outline-none focus:ring-2 focus:ring-[#FF3621]/30"
           >
-            {/* Official Accredible badge preview frame */}
+            {/* Official badge preview frame */}
             <BadgeVisual credential={credential} size="card" />
 
             {/* Card body */}
@@ -120,10 +124,12 @@ export function CredentialGrid({
               </p>
 
               {/* Issued metadata */}
-              <div className="mt-3 flex items-center gap-1.5 text-[11.5px] text-[#6B7280]">
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#6B7280]">
                 <span>{formatIssuedDate(credential.issued)}</span>
                 <span aria-hidden="true">·</span>
-                <span>Databricks Academy</span>
+                <span className="truncate font-medium text-[#4B5563]">
+                  {credential.issuer}
+                </span>
               </div>
 
               {/* Bottom row: max 2 tags + direct Verify link */}

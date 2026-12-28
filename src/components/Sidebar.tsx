@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import {
   ACCREDIBLE_WALLET_URL,
+  CREDLY_PROFILE_URL,
   PILLARS,
   PROFILE,
   type PillarId,
@@ -71,24 +72,85 @@ export function Sidebar({
     onCloseMobile();
   };
 
-  const navItems: Array<{
-    id: PillarId | 'all';
-    label: string;
-    code?: string;
-    accent: string;
-  }> = [
-    {
-      id: 'all',
-      label: 'All Pillars',
-      accent: '#1B3139',
-    },
-    ...PILLARS.map((p) => ({
-      id: p.id,
-      label: p.title,
-      code: p.code,
-      accent: p.accent,
-    })),
-  ];
+  const databricksPillars = PILLARS.filter((p) => p.group === 'databricks');
+  const credlyPillars = PILLARS.filter((p) => p.group === 'credly');
+
+  const renderNavItem = (
+    id: PillarId | 'all',
+    label: string,
+    accent: string,
+    isCompact: boolean,
+    code?: string,
+  ) => {
+    const active = selectedPillar === id;
+    const count = counts[id] ?? 0;
+
+    return (
+      <li key={id}>
+        <button
+          type="button"
+          onClick={() => handleSelect(id)}
+          title={isCompact ? `${label} (${count})` : undefined}
+          aria-current={active ? 'page' : undefined}
+          className={`group relative flex w-full items-center rounded-lg text-left transition-all duration-150 ${
+            isCompact ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-2.5 py-2'
+          } ${
+            active
+              ? 'bg-[#1B3139] text-white shadow-sm'
+              : 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#1B3139]'
+          }`}
+        >
+          {active && !isCompact && (
+            <span
+              aria-hidden="true"
+              className="absolute bottom-1.5 left-0 top-1.5 w-[3px] rounded-r-full bg-[#FF3621]"
+            />
+          )}
+
+          <span
+            className={`flex shrink-0 items-center justify-center rounded-md ${
+              isCompact ? 'h-5 w-5' : 'h-6 w-6'
+            }`}
+            style={
+              active
+                ? { color: '#FFFFFF' }
+                : { color: id === 'all' ? '#4B5563' : accent }
+            }
+          >
+            <PillarIcon pillarId={id} className="h-4 w-4" />
+          </span>
+
+          {!isCompact && (
+            <>
+              <div className="min-w-0 flex-1">
+                {code && (
+                  <span
+                    className={`mr-1.5 font-mono-tabular text-[10px] font-semibold ${
+                      active ? 'text-[#FF8A7A]' : 'text-[#9CA3AF]'
+                    }`}
+                  >
+                    {code}
+                  </span>
+                )}
+                <span className="truncate text-[13px] font-medium leading-snug">
+                  {label}
+                </span>
+              </div>
+              <span
+                className={`shrink-0 rounded-full px-2 py-0.5 font-mono-tabular text-[11px] font-semibold ${
+                  active
+                    ? 'bg-white/15 text-white'
+                    : 'bg-[#F3F4F6] text-[#4B5563] group-hover:bg-[#E5E7EB]'
+                }`}
+              >
+                {count}
+              </span>
+            </>
+          )}
+        </button>
+      </li>
+    );
+  };
 
   const renderContent = (isCompact: boolean) => (
     <div className="flex h-full flex-col bg-white">
@@ -102,7 +164,7 @@ export function Sidebar({
           type="button"
           onClick={() => handleSelect('all')}
           className={`flex items-center gap-2.5 text-left ${isCompact ? 'justify-center' : ''}`}
-          title="Databricks Credentials"
+          title="Databricks & Cloud Credentials"
         >
           <DatabricksMark className="h-7 w-7 shrink-0" />
           {!isCompact && (
@@ -111,7 +173,7 @@ export function Sidebar({
                 Databricks Credentials
               </div>
               <span className="mt-1 inline-flex items-center rounded-full bg-[#FF3621]/10 px-2 py-0.5 font-mono-tabular text-[9px] font-semibold uppercase tracking-[0.06em] text-[#C82514]">
-                Partner Academy
+                Partner Academy + Credly
               </span>
             </div>
           )}
@@ -179,7 +241,7 @@ export function Sidebar({
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search badges..."
+              placeholder="Search badges, AWS, Cisco..."
               aria-label="Search credentials"
               className="w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] py-2 pl-9 pr-12 text-[13px] text-[#1B3139] placeholder-[#9CA3AF] transition-colors focus:border-[#FF3621] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF3621]/15"
             />
@@ -203,90 +265,35 @@ export function Sidebar({
 
       {/* Navigation */}
       <nav
-        aria-label="Credential pillars"
+        aria-label="Credential categories"
         className={`subtle-scroll flex-1 overflow-y-auto ${
           isCompact ? 'px-2 py-4' : 'px-3 py-4'
         }`}
       >
+        <ul className="space-y-1">
+          {renderNavItem('all', 'All Credentials', '#1B3139', isCompact)}
+        </ul>
+
         {!isCompact && (
-          <div className="mb-2 px-2 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
-            Curriculum Pillars
+          <div className="mb-2 mt-5 px-2 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
+            Databricks Academy
           </div>
         )}
+        <ul className={`space-y-1 ${isCompact ? 'mt-3 border-t border-[#E5E7EB] pt-3' : ''}`}>
+          {databricksPillars.map((p) =>
+            renderNavItem(p.id, p.title, p.accent, isCompact, p.code),
+          )}
+        </ul>
 
-        <ul className="space-y-1">
-          {navItems.map((item) => {
-            const active = selectedPillar === item.id;
-            const count = counts[item.id] ?? 0;
-
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => handleSelect(item.id)}
-                  title={isCompact ? `${item.label} (${count})` : undefined}
-                  aria-current={active ? 'page' : undefined}
-                  className={`group relative flex w-full items-center rounded-lg text-left transition-all duration-150 ${
-                    isCompact
-                      ? 'justify-center px-2 py-2.5'
-                      : 'gap-2.5 px-2.5 py-2'
-                  } ${
-                    active
-                      ? 'bg-[#1B3139] text-white shadow-sm'
-                      : 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#1B3139]'
-                  }`}
-                >
-                  {active && !isCompact && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#FF3621]"
-                    />
-                  )}
-
-                  <span
-                    className={`flex shrink-0 items-center justify-center rounded-md ${
-                      isCompact ? 'h-5 w-5' : 'h-6 w-6'
-                    }`}
-                    style={
-                      active
-                        ? { color: '#FFFFFF' }
-                        : { color: item.id === 'all' ? '#4B5563' : item.accent }
-                    }
-                  >
-                    <PillarIcon pillarId={item.id} className="h-4 w-4" />
-                  </span>
-
-                  {!isCompact && (
-                    <>
-                      <div className="min-w-0 flex-1">
-                        {item.code && (
-                          <span
-                            className={`mr-1.5 font-mono-tabular text-[10px] font-semibold ${
-                              active ? 'text-[#FF8A7A]' : 'text-[#9CA3AF]'
-                            }`}
-                          >
-                            {item.code}
-                          </span>
-                        )}
-                        <span className="truncate text-[13px] font-medium leading-snug">
-                          {item.label}
-                        </span>
-                      </div>
-                      <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 font-mono-tabular text-[11px] font-semibold ${
-                          active
-                            ? 'bg-white/15 text-white'
-                            : 'bg-[#F3F4F6] text-[#4B5563] group-hover:bg-[#E5E7EB]'
-                        }`}
-                      >
-                        {count}
-                      </span>
-                    </>
-                  )}
-                </button>
-              </li>
-            );
-          })}
+        {!isCompact && (
+          <div className="mb-2 mt-5 px-2 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
+            Credly Verified
+          </div>
+        )}
+        <ul className={`space-y-1 ${isCompact ? 'mt-3 border-t border-[#E5E7EB] pt-3' : ''}`}>
+          {credlyPillars.map((p) =>
+            renderNavItem(p.id, p.title, p.accent, isCompact, p.code),
+          )}
         </ul>
       </nav>
 
@@ -308,7 +315,7 @@ export function Sidebar({
             <ExternalLink className="h-4 w-4" />
           </a>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#9A4E04] text-[12px] font-bold tracking-tight text-white shadow-sm">
                 {PROFILE.initials}
@@ -330,9 +337,19 @@ export function Sidebar({
               href={ACCREDIBLE_WALLET_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#FF3621] px-3.5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-[#E02815] focus:outline-none focus:ring-2 focus:ring-[#FF3621]/40 focus:ring-offset-1"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#FF3621] px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#E02815] focus:outline-none focus:ring-2 focus:ring-[#FF3621]/40 focus:ring-offset-1"
             >
-              <span>Verify Wallet</span>
+              <span>Verify Accredible Wallet</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+
+            <a
+              href={CREDLY_PROFILE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-[12.5px] font-semibold text-[#1B3139] transition-colors hover:border-[#FF3621]/50 hover:text-[#C82514]"
+            >
+              <span>View Credly Profile</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -343,7 +360,6 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop persistent sidebar */}
       <aside
         className={`sticky top-0 z-30 hidden h-screen shrink-0 border-r border-[#E5E7EB] shadow-sidebar transition-[width] duration-200 ease-out lg:block ${
           collapsed ? 'w-[72px]' : 'w-[288px]'
@@ -352,7 +368,6 @@ export function Sidebar({
         {renderContent(collapsed)}
       </aside>
 
-      {/* Mobile slide-over drawer */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-50 flex lg:hidden"

@@ -128,7 +128,7 @@ export function CredentialDrawer({ credential, onClose }: CredentialDrawerProps)
                           <span>Issuer</span>
                         </div>
                         <div className="mt-1 text-[13px] font-semibold text-[#1B3139]">
-                          {PROFILE.issuer}
+                          {credential.issuer}
                         </div>
                       </div>
                       <div>
@@ -192,7 +192,7 @@ export function CredentialDrawer({ credential, onClose }: CredentialDrawerProps)
                     {/* Direct verification URL preview */}
                     <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3.5">
                       <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
-                        Verification Record URL
+                        {credential.platform} Verification URL
                       </div>
                       <div className="mt-1 break-all font-mono-tabular text-[11px] text-[#4B5563]">
                         {credential.verifyUrl}
@@ -211,7 +211,7 @@ export function CredentialDrawer({ credential, onClose }: CredentialDrawerProps)
                 rel="noopener noreferrer"
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF3621] px-4 py-3 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-[#E02815] focus:outline-none focus:ring-2 focus:ring-[#FF3621]/40 focus:ring-offset-1"
               >
-                <span>Verify Credential on Accredible</span>
+                <span>Verify Credential on {credential.platform}</span>
                 <ExternalLink className="h-4 w-4" />
               </a>
             </div>

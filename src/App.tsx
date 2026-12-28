@@ -11,7 +11,7 @@ import {
 import {
   ACCREDIBLE_WALLET_URL,
   CREDENTIALS,
-  PILLARS,
+  CREDLY_PROFILE_URL,
   PILLAR_MAP,
   PROFILE,
   type Credential,
@@ -31,6 +31,7 @@ const TYPE_OPTIONS: Array<{ value: TypeFilter; label: string }> = [
   { value: 'Academy Accreditation', label: 'Accreditations' },
   { value: 'Knowledge Badge', label: 'Knowledge Badges' },
   { value: 'Partner Training', label: 'Partner Training' },
+  { value: 'Credly Badge', label: 'Credly Badges' },
 ];
 
 export default function App() {
@@ -52,6 +53,9 @@ export default function App() {
       'ai-governance': 0,
       lakebase: 0,
       'enterprise-architecture': 0,
+      'aws-cloud': 0,
+      'cisco-security': 0,
+      'mongodb-nosql': 0,
     };
 
     for (const cred of CREDENTIALS) {
@@ -62,6 +66,8 @@ export default function App() {
           cred.title,
           cred.rawTitle,
           cred.shortLabel,
+          cred.issuer,
+          cred.platform,
           cred.takeaway,
           cred.type,
           ...cred.tags,
@@ -77,16 +83,17 @@ export default function App() {
     return counts;
   }, [normalizedQuery, selectedType]);
 
-  // Global type breakdown for header stats
-  const typeStats = useMemo(() => {
+  // Global stats breakdown
+  const stats = useMemo(() => {
     return CREDENTIALS.reduce(
       (acc, c) => {
-        if (c.type === 'Academy Accreditation') acc.accreditations += 1;
+        if (c.group === 'credly') acc.credly += 1;
+        else if (c.type === 'Academy Accreditation') acc.accreditations += 1;
         else if (c.type === 'Knowledge Badge') acc.knowledge += 1;
         else acc.partner += 1;
         return acc;
       },
-      { accreditations: 0, knowledge: 0, partner: 0 },
+      { accreditations: 0, knowledge: 0, partner: 0, credly: 0 },
     );
   }, []);
 
@@ -101,6 +108,8 @@ export default function App() {
           cred.title,
           cred.rawTitle,
           cred.shortLabel,
+          cred.issuer,
+          cred.platform,
           cred.takeaway,
           cred.type,
           ...cred.tags,
@@ -161,7 +170,7 @@ export default function App() {
             </button>
             <DatabricksMark className="h-6 w-6" />
             <span className="text-[14px] font-bold text-[#1B3139]">
-              Databricks Credentials
+              Credentials
             </span>
           </div>
           <a
@@ -177,7 +186,7 @@ export default function App() {
 
         {/* Main workspace */}
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-          {/* Recipient profile header (inspired by Databricks Accredible wallet) */}
+          {/* Recipient profile header */}
           <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
             <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
               <div className="flex items-center gap-4">
@@ -191,14 +200,14 @@ export default function App() {
                     </h1>
                     <span className="inline-flex items-center gap-1 rounded-full border border-[#10B981]/25 bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#047857]">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Verified Wallet
+                      Verified Profiles
                     </span>
                   </div>
                   <p className="mt-1 text-[13.5px] text-[#6B7280]">
                     <span className="font-mono-tabular font-semibold text-[#1B3139]">
                       {CREDENTIALS.length}
                     </span>{' '}
-                    Credentials · 1 Issuer ({PROFILE.issuer}) · Powered by Accredible
+                    Credentials · 4 Issuers (Databricks, AWS, Cisco, MongoDB)
                   </p>
                 </div>
               </div>
@@ -210,14 +219,23 @@ export default function App() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-lg bg-[#FF3621] px-4 py-2 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-[#E02815]"
                 >
-                  <span>Open Official Wallet</span>
+                  <span>Accredible Wallet</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={CREDLY_PROFILE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#1B3139] transition-colors hover:border-[#0284C7]/50 hover:text-[#0369A1]"
+                >
+                  <span>Credly Profile</span>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
             </div>
 
             {/* Compact stat strip */}
-            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#F3F4F6] pt-5 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#F3F4F6] pt-5 sm:grid-cols-3 lg:grid-cols-5">
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3.5 py-2.5">
                 <div className="text-[11px] font-medium text-[#6B7280]">
                   Total Verified
@@ -235,9 +253,9 @@ export default function App() {
                 </div>
                 <div className="mt-0.5 flex items-baseline gap-1.5">
                   <span className="font-mono-tabular text-[20px] font-bold text-[#FF3621]">
-                    {typeStats.accreditations}
+                    {stats.accreditations}
                   </span>
-                  <span className="text-[11px] text-[#6B7280]">academy</span>
+                  <span className="text-[11px] text-[#6B7280]">databricks</span>
                 </div>
               </div>
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3.5 py-2.5">
@@ -246,7 +264,7 @@ export default function App() {
                 </div>
                 <div className="mt-0.5 flex items-baseline gap-1.5">
                   <span className="font-mono-tabular text-[20px] font-bold text-[#1B3139]">
-                    {typeStats.knowledge}
+                    {stats.knowledge}
                   </span>
                   <span className="text-[11px] text-[#6B7280]">technical</span>
                 </div>
@@ -257,9 +275,20 @@ export default function App() {
                 </div>
                 <div className="mt-0.5 flex items-baseline gap-1.5">
                   <span className="font-mono-tabular text-[20px] font-bold text-[#92400E]">
-                    {typeStats.partner}
+                    {stats.partner}
                   </span>
                   <span className="text-[11px] text-[#6B7280]">specialized</span>
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] px-3.5 py-2.5 col-span-2 sm:col-span-1">
+                <div className="text-[11px] font-medium text-[#6B7280]">
+                  Credly Badges
+                </div>
+                <div className="mt-0.5 flex items-baseline gap-1.5">
+                  <span className="font-mono-tabular text-[20px] font-bold text-[#0369A1]">
+                    {stats.credly}
+                  </span>
+                  <span className="text-[11px] text-[#6B7280]">AWS · Cisco · Mongo</span>
                 </div>
               </div>
             </div>
@@ -291,7 +320,7 @@ export default function App() {
                 <p className="mt-1 text-[13px] text-[#6B7280]">
                   {activePillarMeta
                     ? activePillarMeta.subtitle
-                    : `${PILLARS.length} curriculum pillars covering engineering, governance, operational databases, and enterprise architecture.`}
+                    : 'Databricks Partner Academy (57) plus Credly verified credentials across AWS (3), Cisco (2), and MongoDB (2).'}
                 </p>
               </div>
 
@@ -358,7 +387,7 @@ export default function App() {
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#4B5563] transition-colors hover:border-[#D1D5DB] hover:text-[#1B3139]"
                 >
                   <ArrowUpDown className="h-3.5 w-3.5" />
-                  <span>{sortMode === 'newest' ? 'Newest first' : 'By Pillar ID'}</span>
+                  <span>{sortMode === 'newest' ? 'Newest first' : 'By Category ID'}</span>
                 </button>
               </div>
             </div>
@@ -378,7 +407,7 @@ export default function App() {
         <footer className="mt-8 border-t border-[#E5E7EB] bg-white px-6 py-5">
           <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 text-[12px] text-[#6B7280] sm:flex-row">
             <div>
-              © {new Date().getFullYear()} {PROFILE.fullName} · Verified Databricks Partner Academy Credentials
+              © {new Date().getFullYear()} {PROFILE.fullName} · Verified Databricks, AWS, Cisco & MongoDB Credentials
             </div>
             <div className="flex items-center gap-4">
               <a
@@ -388,6 +417,14 @@ export default function App() {
                 className="font-medium text-[#1B3139] hover:text-[#FF3621]"
               >
                 Accredible Wallet ↗
+              </a>
+              <a
+                href={CREDLY_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#1B3139] hover:text-[#0284C7]"
+              >
+                Credly Profile ↗
               </a>
               <a
                 href={PROFILE.repoUrl}
