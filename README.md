@@ -2,7 +2,7 @@
 
 An enterprise-grade 2D credential portfolio showcasing **64 verified credentials** across **Databricks Partner Academy (57)** and **Credly (7)** — including AWS, Cisco, and MongoDB.
 
-- **Live Demo:** [http://dhayalan.me/Databricks_Badges/](http://dhayalan.me/Databricks_Badges/) ([GitHub Pages](https://dhayalankaniappan.github.io/Databricks_Badges/))
+- **Live Demo:** [https://dhayalankaniappan.github.io/Databricks_Badges/](https://dhayalankaniappan.github.io/Databricks_Badges/)
 - **Official Accredible Wallet:** [Dhayalan Kaniappan — Databricks Credentials](https://credentials.databricks.com/profile/dhayalankaniappan109895/wallet)
 - **Official Credly Profile:** [Dhayalan Kaniappan — Credly Badges](https://www.credly.com/users/dhayalan-kaniappan/badges)
 
